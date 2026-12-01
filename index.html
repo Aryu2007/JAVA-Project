@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATELIER VENDÔME | Bespoke Tailoring & Master Fitting Planner</title>
+  <!-- Google Fonts: Playfair Display for Haute Couture Elegance, Plus Jakarta Sans for UI Clarity -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Announcement / Atelier Status Bar -->
+  <div class="top-announcement">
+    <div class="container announcement-content">
+      <div class="atelier-badge">
+        <span class="status-dot pulsing"></span>
+        <span>ATELIER SYSTEM ONLINE</span>
+        <span class="divider">|</span>
+        <span class="lead-time">Standard Lead Time: 14 Days</span>
+      </div>
+      <div class="system-time" id="systemClock">Local Atelier Time: Loading...</div>
+      <div class="quick-actions-bar">
+        <a href="presentation/slides.html" target="_blank" class="btn-text-gold" style="text-decoration: none; margin-right: 12px;"><span class="icon">&#128187;</span> Backend Presentation Deck</a>
+        <button class="btn-text-gold" onclick="seedDemoData()"><span class="icon">&#9881;</span> Seed Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="atelier-header">
+    <div class="container header-container">
+      <div class="brand-section">
+        <div class="brand-crest">&#9883;</div>
+        <div class="brand-text">
+          <h1 class="brand-title">ATELIER VENDÔME</h1>
+          <p class="brand-subtitle">HAUTE BESPOKE & MASTER FITTING PLANNER &bull; JAVA-P070</p>
+        </div>
+      </div>
+
+      <nav class="atelier-nav">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span class="nav-icon">&#9638;</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-tab="customers">
+          <span class="nav-icon">&#9822;</span>
+          <span>Clients &amp; Measurements</span>
+        </button>
+        <button class="nav-btn" data-tab="orders">
+          <span class="nav-icon">&#9986;</span>
+          <span>Bespoke Orders</span>
+        </button>
+        <button class="nav-btn" data-tab="tracking">
+          <span class="nav-icon">&#9874;</span>
+          <span>Stage Pipeline</span>
+        </button>
+        <button class="nav-btn" data-tab="fittings">
+          <span class="nav-icon">&#9749;</span>
+          <span>Fitting Planner</span>
+        </button>
+        <button class="nav-btn" data-tab="reports">
+          <span class="nav-icon">&#9733;</span>
+          <span>Executive Reports</span>
+        </button>
+      </nav>
+
+      <div class="header-cta">
+        <button class="btn btn-gold" onclick="openOrderModal()">
+          <span class="btn-icon">+</span> New Bespoke Order
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="container main-content">
+
+    <!-- =================================================================== -->
+    <!-- 1. DASHBOARD VIEW -->
+    <!-- =================================================================== -->
+    <section id="tab-dashboard" class="tab-pane active">
+      <div class="page-header">
+        <div>
+          <h2 class="section-title">Atelier Operations Overview</h2>
+          <p class="section-subtitle">Real-time status of bespoke garment crafting, fittings, and revenue performance.</p>
+        </div>
+        <div class="header-buttons">
+          <button class="btn btn-secondary" onclick="openCustomerModal()">+ Register Client</button>
+          <button class="btn btn-gold" onclick="openFittingModal()">&#128197; Book Fitting</button>
+        </div>
+      </div>
+
+      <!-- KPI Stat Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon-wrapper gold-glow">&#9986;</div>
+          <div class="kpi-info">
+            <span class="kpi-label">Active Production Orders</span>
+            <span class="kpi-value" id="kpiActiveOrders">-</span>
+            <span class="kpi-hint" id="kpiTotalOrders">0 total orders placed</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrapper blue-glow">&#9749;</div>
+          <div class="kpi-info">
+            <span class="kpi-label">Upcoming Fittings</span>
+            <span class="kpi-value" id="kpiUpcomingFittings">-</span>
+            <span class="kpi-hint">Collision prevention active</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrapper green-glow">&#128176;</div>
+          <div class="kpi-info">
+            <span class="kpi-label">Gross Revenue Booked</span>
+            <span class="kpi-value" id="kpiGrossRevenue">$0.00</span>
+            <span class="kpi-hint" id="kpiPendingBalance">Pending receivable: $0.00</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-wrapper purple-glow">&#9822;</div>
+          <div class="kpi-info">
+            <span class="kpi-label">Bespoke Client Roster</span>
+            <span class="kpi-value" id="kpiTotalCustomers">-</span>
+            <span class="kpi-hint">With custom measurement maps</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Distribution Bar -->
+      <div class="card stage-breakdown-card">
+        <div class="card-header">
+          <h3 class="card-title">&#9874; Active Garment Production Pipeline by Stage</h3>
+          <span class="card-badge">Strict Sequential Workflow</span>
+        </div>
+        <div class="stage-pipeline-summary" id="dashboardStagePipeline">
+          <!-- Dynamically filled with stage progress blocks -->
+        </div>
+      </div>
+
+      <!-- Dashboard Two-Column Split -->
+      <div class="dashboard-grid">
+        <!-- Urgent Pending Orders -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">&#9201; Urgent &amp; Pending Orders (Ranked by Due Date)</h3>
+            <button class="btn-text" onclick="switchTab('orders')">View All &rarr;</button>
+          </div>
+          <div class="table-responsive">
+            <table class="atelier-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Client</th>
+                  <th>Garment</th>
+                  <th>Stage</th>
+                  <th>Due Date</th>
+                  <th>Balance</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardPendingTable">
+                <tr><td colspan="7" class="text-center text-muted">Loading urgent orders...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Master Tailor Appointments Today & Upcoming -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">&#128197; Upcoming Fitting Sessions</h3>
+            <button class="btn-text" onclick="switchTab('fittings')">Calendar &rarr;</button>
+          </div>
+          <div class="fittings-card-list" id="dashboardFittingsList">
+            <div class="text-center text-muted py-4">Loading upcoming fittings...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. CLIENTS & MEASUREMENTS VIEW -->
+    <!-- =================================================================== -->
+    <section id="tab-customers" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2 class="section-title">Client Roster &amp; Anatomical Profiles</h2>
+          <p class="section-subtitle">Manage customer contact details, garment preferences, and exact measurement records.</p>
+        </div>
+        <div class="header-buttons">
+          <div class="search-box">
+            <input type="text" id="customerSearchInput" placeholder="Search client by name or phone..." oninput="filterCustomers()">
+          </div>
+          <button class="btn btn-gold" onclick="openCustomerModal()">+ Register New Client</button>
+        </div>
+      </div>
+
+      <div class="clients-layout">
+        <!-- Client List Table -->
+        <div class="card clients-list-card">
+          <div class="card-header">
+            <h3 class="card-title">Registered Clients (Sorted Alphabetically by Comparator)</h3>
+            <span class="count-badge" id="clientCountBadge">0 Clients</span>
+          </div>
+          <div class="table-responsive">
+            <table class="atelier-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Client Name</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Address</th>
+                  <th>Profiles</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customersTableBody">
+                <tr><td colspan="7" class="text-center text-muted">Loading clients...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Selected Client Measurement Inspector -->
+        <div class="card client-detail-card" id="clientDetailCard">
+          <div class="card-header">
+            <h3 class="card-title">&#128207; Anatomical Measurement Profiles</h3>
+            <span class="card-badge" id="selectedClientBadge">Select Client</span>
+          </div>
+          <div class="client-detail-body" id="clientDetailBody">
+            <div class="placeholder-state">
+              <span class="placeholder-icon">&#128207;</span>
+              <p>Click <strong>"View Measurements"</strong> on any client to inspect anatomical metrics, unit dimensions, and posture preferences.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. BESPOKE ORDERS & PRICING STUDIO -->
+    <!-- =================================================================== -->
+    <section id="tab-orders" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2 class="section-title">Bespoke Tailoring Orders</h2>
+          <p class="section-subtitle">Track custom garment orders, fabrics, alterations itemization, rush fees, and financial settlement.</p>
+        </div>
+        <div class="header-buttons">
+          <div class="filter-group">
+            <select id="orderStageFilter" onchange="filterOrders()">
+              <option value="ALL">All Stages</option>
+              <option value="MEASUREMENTS_TAKEN">Measurements Taken</option>
+              <option value="CUTTING">Cutting</option>
+              <option value="STITCHING">Stitching</option>
+              <option value="FITTING">Fitting</option>
+              <option value="READY_FOR_DELIVERY">Ready for Delivery</option>
+              <option value="DELIVERED">Delivered</option>
+            </select>
+          </div>
+          <button class="btn btn-gold" onclick="openOrderModal()">+ New Bespoke Order</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Order Ledger &amp; Financial Accounting</h3>
+          <span class="count-badge" id="orderCountBadge">0 Orders</span>
+        </div>
+        <div class="table-responsive">
+          <table class="atelier-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Client</th>
+                <th>Garment Specifications</th>
+                <th>Stage</th>
+                <th>Due Date</th>
+                <th>Subtotal</th>
+                <th>Tax (8%)</th>
+                <th>Total</th>
+                <th>Advance</th>
+                <th>Balance</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr><td colspan="11" class="text-center text-muted">Loading orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. STAGE PIPELINE & TRACKING VIEW -->
+    <!-- =================================================================== -->
+    <section id="tab-tracking" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2 class="section-title">Production Stage Progression Pipeline</h2>
+          <p class="section-subtitle">Rigorous 6-stage lifecycle tracking with stage prerequisites and timestamped audit logs.</p>
+        </div>
+        <div class="pipeline-legend">
+          <span class="legend-step"><span class="step-num">1</span> Measurements Taken</span>
+          <span class="arrow">&rarr;</span>
+          <span class="legend-step"><span class="step-num">2</span> Cutting</span>
+          <span class="arrow">&rarr;</span>
+          <span class="legend-step"><span class="step-num">3</span> Stitching</span>
+          <span class="arrow">&rarr;</span>
+          <span class="legend-step"><span class="step-num">4</span> Fitting</span>
+          <span class="arrow">&rarr;</span>
+          <span class="legend-step"><span class="step-num">5</span> Ready for Delivery</span>
+          <span class="arrow">&rarr;</span>
+          <span class="legend-step"><span class="step-num">6</span> Delivered</span>
+        </div>
+      </div>
+
+      <!-- Kanban Column Pipeline Grid -->
+      <div class="kanban-board" id="kanbanBoard">
+        <!-- Columns rendered dynamically: Cutting, Stitching, Fitting, Ready, Delivered -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. FITTING APPOINTMENT PLANNER & COLLISION ENGINE -->
+    <!-- =================================================================== -->
+    <section id="tab-fittings" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2 class="section-title">Master Tailor Fitting Scheduler</h2>
+          <p class="section-subtitle">Real-time interval collision prevention algorithm ensuring zero overlapping bookings per tailor.</p>
+        </div>
+        <div class="header-buttons">
+          <button class="btn btn-outline-danger" onclick="triggerTestCollisionDemo()">
+            <span class="btn-icon">&#9888;</span> Test Collision Engine (Demo)
+          </button>
+          <button class="btn btn-gold" onclick="openFittingModal()">+ Schedule Fitting</button>
+        </div>
+      </div>
+
+      <!-- Master Tailors Specialization Banner -->
+      <div class="tailors-grid" id="tailorsListGrid">
+        <!-- Master Tailor Cards populated here -->
+      </div>
+
+      <!-- Calendar / Appointments List Table -->
+      <div class="card mt-4">
+        <div class="card-header">
+          <h3 class="card-title">&#128197; Scheduled Fitting Sessions (Chronological by Comparator)</h3>
+          <span class="card-badge gold-badge">Overlap Prevention Guard Active</span>
+        </div>
+        <div class="table-responsive">
+          <table class="atelier-table">
+            <thead>
+              <tr>
+                <th>Apt ID</th>
+                <th>Date</th>
+                <th>Time Slot</th>
+                <th>Master Tailor</th>
+                <th>Client</th>
+                <th>Order</th>
+                <th>Session Type</th>
+                <th>Status</th>
+                <th>Remarks</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="fittingsTableBody">
+              <tr><td colspan="10" class="text-center text-muted">Loading scheduled fittings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 6. EXECUTIVE MANAGEMENT REPORTS -->
+    <!-- =================================================================== -->
+    <section id="tab-reports" class="tab-pane">
+      <div class="page-header">
+        <div>
+          <h2 class="section-title">Executive Analytics &amp; Management Reports</h2>
+          <p class="section-subtitle">Powered by Java Stream API aggregations, custom Comparators, and financial metrics.</p>
+        </div>
+        <div class="header-buttons">
+          <button class="btn btn-secondary" onclick="loadAllReports()">&#8635; Refresh Reports</button>
+        </div>
+      </div>
+
+      <!-- Report Tabs Subnav -->
+      <div class="report-subnav">
+        <button class="subnav-btn active" onclick="switchReportSubTab('pending')">1. Pending Orders Report (Urgency)</button>
+        <button class="subnav-btn" onclick="switchReportSubTab('upcoming')">2. Upcoming Fittings Schedule</button>
+        <button class="subnav-btn" onclick="switchReportSubTab('revenue')">3. Monthly Revenue &amp; Category Breakdown</button>
+      </div>
+
+      <!-- Report 1: Pending Orders -->
+      <div id="subtab-pending" class="report-pane active">
+        <div class="kpi-grid mb-4">
+          <div class="kpi-card">
+            <span class="kpi-label">Pending Production Value</span>
+            <span class="kpi-value gold-text" id="reportPendingTotalValue">$0.00</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Outstanding Receivables</span>
+            <span class="kpi-value orange-text" id="reportPendingTotalBalance">$0.00</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Overdue Orders Warning</span>
+            <span class="kpi-value red-text" id="reportPendingOverdueCount">0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Pending Orders Ranked by Urgency (Earliest Expected Delivery First)</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="atelier-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Client</th>
+                  <th>Garment Items</th>
+                  <th>Current Stage</th>
+                  <th>Expected Delivery</th>
+                  <th>Urgency / Days Left</th>
+                  <th>Total Amount</th>
+                  <th>Balance Due</th>
+                </tr>
+              </thead>
+              <tbody id="reportPendingTableBody">
+                <tr><td colspan="8" class="text-center text-muted">Generating report...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report 2: Upcoming Fittings -->
+      <div id="subtab-upcoming" class="report-pane">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Chronological Master Fitting Schedule (Sorted by AppointmentDateTimeComparator)</h3>
+            <span class="count-badge" id="reportFittingsCountBadge">0 Upcoming</span>
+          </div>
+          <div class="table-responsive">
+            <table class="atelier-table">
+              <thead>
+                <tr>
+                  <th>Apt ID</th>
+                  <th>Date</th>
+                  <th>Time Slot</th>
+                  <th>Master Tailor</th>
+                  <th>Client</th>
+                  <th>Order Reference</th>
+                  <th>Fitting Session</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="reportUpcomingTableBody">
+                <tr><td colspan="8" class="text-center text-muted">Generating schedule...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report 3: Monthly Revenue & Category Breakdown -->
+      <div id="subtab-revenue" class="report-pane">
+        <div class="revenue-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">&#128176; Monthly Financial Ledger (Grouped by YearMonth)</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="atelier-table">
+                <thead>
+                  <tr>
+                    <th>Period</th>
+                    <th>Booked Orders</th>
+                    <th>Delivered</th>
+                    <th>Gross Revenue</th>
+                    <th>Advance Paid</th>
+                    <th>Pending Receivables</th>
+                    <th>Alterations Surcharges</th>
+                  </tr>
+                </thead>
+                <tbody id="reportRevenueTableBody">
+                  <tr><td colspan="7" class="text-center text-muted">Calculating monthly financial groupings...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">&#127991; Revenue Share by Garment Category</h3>
+            </div>
+            <div class="category-breakdown-bars" id="reportCategoryBars">
+              <!-- Visual percentage bars dynamically injected -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- MODALS -->
+  <!-- =================================================================== -->
+
+  <!-- 1. Modal: Register Customer -->
+  <div class="modal-backdrop" id="customerModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">&#9822; Register New Bespoke Client</h3>
+        <button class="modal-close" onclick="closeModal('customerModal')">&times;</button>
+      </div>
+      <form id="customerForm" onsubmit="submitCustomerForm(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="custFullName" required placeholder="e.g. Lord Alistair Campbell">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" id="custPhone" required placeholder="e.g. +1-212-555-0199">
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="custEmail" placeholder="alistair@heritage.org">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Physical Address / Atelier Notes</label>
+            <textarea id="custAddress" rows="2" placeholder="742 Park Avenue, New York, NY"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Interested Garment Categories</label>
+            <div class="checkbox-pill-grid" id="custCategoryPills">
+              <!-- Checkboxes dynamically generated -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('customerModal')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Register Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Modal: Record Anatomical Measurements -->
+  <div class="modal-backdrop" id="measurementsModal">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">&#128207; Record Measurements for <span id="measureCustName" class="gold-text"></span></h3>
+        <button class="modal-close" onclick="closeModal('measurementsModal')">&times;</button>
+      </div>
+      <form id="measurementsForm" onsubmit="submitMeasurementsForm(event)">
+        <input type="hidden" id="measureCustId">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Garment Category *</label>
+              <select id="measureGarmentSelect" onchange="renderMeasurementFields()" required></select>
+            </div>
+            <div class="form-group">
+              <label>Measurement Unit</label>
+              <select id="measureUnit" onchange="updateUnitLabels()">
+                <option value="INCHES" selected>Inches (in)</option>
+                <option value="CM">Centimeters (cm)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Fit Silhouette Preference</label>
+              <select id="measureFit">
+                <option value="SLIM">Slim Bespoke Fit</option>
+                <option value="REGULAR" selected>Classic Regular Fit</option>
+                <option value="RELAXED">Comfort / Relaxed Fit</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="form-section-title">Anatomical Metric Dimensions (HashMap&lt;String, Double&gt;)</label>
+          <div class="measurements-input-grid" id="measurementsFieldsGrid">
+            <!-- Dynamic inputs for category fields -->
+          </div>
+
+          <div class="form-group mt-3">
+            <label>Tailoring Posture &amp; Ergonomic Remarks</label>
+            <input type="text" id="measureNotes" placeholder="e.g. Left shoulder drops 0.5 in; prefers high armhole.">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('measurementsModal')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Save Measurement Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Modal: Create Bespoke Tailoring Order & Interactive Pricing Calculator -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <h3 class="modal-title">&#9986; Create Bespoke Tailoring Order</h3>
+        <button class="modal-close" onclick="closeModal('orderModal')">&times;</button>
+      </div>
+      <form id="orderForm" onsubmit="submitOrderForm(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label>Select Registered Client *</label>
+              <select id="orderCustSelect" required></select>
+            </div>
+            <div class="form-group flex-1">
+              <label>Expected Delivery Date *</label>
+              <input type="date" id="orderDeliveryDate" required onchange="recalculateOrderStudio()">
+            </div>
+            <div class="form-group flex-1 checkbox-field">
+              <label class="checkbox-container">
+                <input type="checkbox" id="orderRushCheck" onchange="recalculateOrderStudio()">
+                <span class="checkmark"></span>
+                <span>Rush Order (+20%)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="order-items-studio">
+            <div class="studio-header">
+              <h4>Garment Items &amp; Custom Alterations</h4>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addOrderItemRow()">+ Add Garment</button>
+            </div>
+
+            <div id="orderItemsContainer">
+              <!-- Dynamic Order Item Cards -->
+            </div>
+          </div>
+
+          <!-- Live Pricing Breakdown Panel -->
+          <div class="pricing-summary-panel">
+            <div class="pricing-row">
+              <span>Garments &amp; Fabric Subtotal:</span>
+              <span id="priceSubtotal">$0.00</span>
+            </div>
+            <div class="pricing-row">
+              <span>Alterations Surcharges:</span>
+              <span id="priceAlterations">$0.00</span>
+            </div>
+            <div class="pricing-row" id="priceRushRow" style="display: none;">
+              <span>Rush Order Surcharge (20%):</span>
+              <span id="priceRush">$0.00</span>
+            </div>
+            <div class="pricing-row">
+              <span>Sales Tax (8%):</span>
+              <span id="priceTax">$0.00</span>
+            </div>
+            <div class="pricing-row total-row">
+              <span>TOTAL BESPOKE CHARGE:</span>
+              <span id="priceTotal" class="gold-text">$0.00</span>
+            </div>
+            <div class="form-row mt-3">
+              <div class="form-group flex-1">
+                <label>Advance Deposit ($)</label>
+                <input type="number" id="orderAdvance" value="200" min="0" step="10" oninput="recalculateOrderStudio()">
+              </div>
+              <div class="form-group flex-1">
+                <label>Discount Amount ($)</label>
+                <input type="number" id="orderDiscount" value="0" min="0" step="5" oninput="recalculateOrderStudio()">
+              </div>
+              <div class="form-group flex-1 balance-display">
+                <label>Remaining Balance Due</label>
+                <div class="balance-due-val" id="priceBalance">$0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group mt-3">
+            <label>Order Directives &amp; Client Instructions</label>
+            <input type="text" id="orderNotes" placeholder="e.g. For December Metropolitan Gala; urgent trial needed.">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('orderModal')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Place Tailoring Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Modal: Advance Order Stage -->
+  <div class="modal-backdrop" id="transitionModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">&#9874; Advance Order Production Stage</h3>
+        <button class="modal-close" onclick="closeModal('transitionModal')">&times;</button>
+      </div>
+      <form id="transitionForm" onsubmit="submitTransitionForm(event)">
+        <input type="hidden" id="transOrderId">
+        <div class="modal-body">
+          <div class="current-stage-banner">
+            <div>Order: <strong id="transOrderLabel">#0</strong></div>
+            <div>Current Stage: <span id="transCurrentBadge" class="status-pill status-cutting"></span></div>
+          </div>
+
+          <div class="form-group mt-3">
+            <label>Permitted Next Stages (Workflow Validated) *</label>
+            <select id="transNextStageSelect" required></select>
+          </div>
+          <div class="form-group">
+            <label>Master Tailor / Staff Name *</label>
+            <input type="text" id="transStaff" required value="Master Giovanni Rossi">
+          </div>
+          <div class="form-group">
+            <label>Work Log &amp; Inspection Remarks</label>
+            <textarea id="transRemarks" rows="2" placeholder="e.g. Sheared along pattern chalk lines; canvas basting ready."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('transitionModal')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Confirm Stage Transition</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Modal: Schedule Fitting Appointment -->
+  <div class="modal-backdrop" id="fittingModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">&#128197; Book Master Fitting Appointment</h3>
+        <button class="modal-close" onclick="closeModal('fittingModal')">&times;</button>
+      </div>
+      <form id="fittingForm" onsubmit="submitFittingForm(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Select Order *</label>
+            <select id="fitOrderSelect" required onchange="handleFittingOrderSelected()"></select>
+          </div>
+          <div class="form-group">
+            <label>Master Tailor Assigned *</label>
+            <select id="fitTailorSelect" required onchange="checkTailorAvailability()"></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label>Appointment Date *</label>
+              <input type="date" id="fitDate" required onchange="checkTailorAvailability()">
+            </div>
+            <div class="form-group flex-1">
+              <label>Start Time (24h) *</label>
+              <input type="time" id="fitTime" required value="10:00">
+            </div>
+            <div class="form-group flex-1">
+              <label>Duration (mins)</label>
+              <select id="fitDuration">
+                <option value="30">30 mins</option>
+                <option value="45" selected>45 mins</option>
+                <option value="60">60 mins</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="available-slots-hint" id="availableSlotsBox">
+            <span class="slots-label">&#128337; Available 45-min slots for this tailor on selected date:</span>
+            <div class="slots-pills" id="availableSlotsPills">Select date to see free slots</div>
+          </div>
+
+          <div class="form-group mt-3">
+            <label>Fitting Session Type</label>
+            <select id="fitStageSelect">
+              <option value="FIRST_BASTING" selected>First Basting Fitting (Structure &amp; Balance)</option>
+              <option value="INTERMEDIATE">Intermediate Fitting (Sleeve pitch &amp; Lapel drape)</option>
+              <option value="FINAL_FITTING">Final Fitting (Finished trial before delivery)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fitting Directives</label>
+            <input type="text" id="fitNotes" placeholder="e.g. Pin chest drape and verify trouser break over Oxford shoes.">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('fittingModal')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Confirm Fitting</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. Modal: Order Details & Stage Audit Timeline -->
+  <div class="modal-backdrop" id="orderDetailsModal">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Bespoke Order Dossier <span id="detailOrderRef" class="gold-text">#0</span></h3>
+        <button class="modal-close" onclick="closeModal('orderDetailsModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="orderDetailsContent">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('orderDetailsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Modal: Record Payment -->
+  <div class="modal-backdrop" id="paymentModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">&#128176; Record Order Payment</h3>
+        <button class="modal-close" onclick="closeModal('paymentModal')">&times;</button>
+      </div>
+      <form id="paymentForm" onsubmit="submitPaymentForm(event)">
+        <input type="hidden" id="payOrderId">
+        <div class="modal-body">
+          <div class="current-stage-banner">
+            <div>Order: <strong id="payOrderLabel">#0</strong></div>
+            <div>Outstanding Balance Due: <strong id="payBalanceLabel" class="gold-text">$0.00</strong></div>
+          </div>
+          <div class="form-group mt-3">
+            <label>Payment Amount ($) *</label>
+            <input type="number" id="payAmount" min="1" step="0.5" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('paymentModal')">Cancel</button>
+          <button type="submit" class="btn btn-gold">Submit Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 8. Modal: Collision Error Alert (Visual Warning for Overlap Detection) -->
+  <div class="modal-backdrop" id="collisionAlertModal">
+    <div class="modal-dialog modal-collision">
+      <div class="collision-icon">&#9888;</div>
+      <h3 class="collision-title">FITTING TIME COLLISION DETECTED</h3>
+      <p class="collision-subtitle" id="collisionAlertMessage">
+        The requested appointment time overlaps with an existing appointment for the same master tailor.
+      </p>
+      <div class="collision-details" id="collisionDetailsBox">
+        <!-- Conflicting appointment info injected here -->
+      </div>
+      <div class="collision-recommendation">
+        <span class="rec-icon">&#9432;</span>
+        <span>Recommendation: Select an adjacent non-overlapping 45-minute slot from the schedule.</span>
+      </div>
+      <div class="modal-footer justify-center mt-4">
+        <button type="button" class="btn btn-gold" onclick="closeModal('collisionAlertModal')">Acknowledge &amp; Pick Another Slot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Application Script -->
+  <script src="js/app.js"></script>
+</body>
+</html>
